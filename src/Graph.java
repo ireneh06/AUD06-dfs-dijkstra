@@ -6,8 +6,14 @@ public class Graph {
     private final MyVertex[] nodes;
     private int numberVertices;
 
+    private boolean[] visited;
+    private List<List<Integer>> components;
+    private boolean isCyclic = false;
+
     // Creates a new graph for a maximum of maxVertices nodes.
     public Graph(int maxVertices) {
+        if(maxVertices <= 0)
+            throw new IllegalArgumentException();
         edges = new ArrayList<>();
         nodes = new MyVertex[maxVertices];
         numberVertices = 0;
@@ -133,10 +139,6 @@ public class Graph {
         return isCyclic;
     }
 
-    private boolean[] visited;
-    List<List<Integer>> components;
-    private boolean isCyclic = false;
-
     private void depthFirstSearch(){
         visited = new boolean[getNumberOfVertices()];
         components = new ArrayList<>();
@@ -145,6 +147,7 @@ public class Graph {
         for (int i = 0; i<visited.length; i++) {
             if (!visited[i]) {
                 comp = new ArrayList<>();
+                // Pass -1 because there is no parent to the first node
                 visit(i, -1, comp);
                 components.add(comp);
             }
@@ -159,6 +162,7 @@ public class Graph {
             if(e.source == v){
                 if(!visited[e.destination])
                     visit(e.destination, v, comp);
+                // Use parent to distinguish between cycle and connection
                 else if(visited[e.destination]  && e.destination != parent)
                     isCyclic = true;
             }
